@@ -34,3 +34,5 @@ Please request access via the IETF [RADEXT WG](https://datatracker.ietf.org/wg/r
 * RADIUS dynauth server that returned NAK when Message-Authenticator was in a dynauth request. The attribute is not required, but these kinds of small variations make it hard to create dynauth messages in multivendor systems.
 
 * Incorrect use of zero-length (empty) attributes. For example, clients that support [RFC 7268](https://www.rfc-editor.org/rfc/rfc7268.html#section-2.2) EAP-Key-Name and [RFC 4372](https://www.rfc-editor.org/rfc/rfc4372#section-2.2) Chargeable-User-Identity must use a single all-zero bits octet to request action from the server. Some clients use a zero-length value instead. This is forbidden by the respective RFCs and [RFC 2865](https://www.rfc-editor.org/rfc/rfc2865#section-5) string type definition.
+
+* when should the NAS send the accounting start?  2866 doesn't define any way to know when a session starts.
