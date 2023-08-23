@@ -1,6 +1,6 @@
 RFC 2866 does not define a "session".
 
-Maybe we should say that accounting session starts when the device has been authenticated.  It doesn't matter if it has network access or not.
+Maybe we should say that accounting session starts when the device has been authenticated.  i.e. when the NAS receives an Access-Accept.  It doesn't matter whether the device has network access or not.
 
 In most modern cases, the device will only be active when it gets an IP address, either via Framed-IP-Address (PPP) or via DHCP (ethernet)
 
@@ -16,3 +16,13 @@ In contrast, if the session starts the instant the RADIUS client receives the Ac
 
 
 The only worry then is sessions which are authenticated, but which are stopped before DHCP is done.  It's probably safe there to pretend that the session never existed, and the NAS can not send an accounting start.
+
+## Captive portals and "free" vs "paid"
+
+Also if the local network wishes to offer some "free" access vs "paid" access, then it is up to them to figure out to separate that in RADIUS accounting messages.
+
+e.g. airplane which offers "free" access to the airplane web site, but everything else is paid.  Any document which defines sessions should explain how to implement this.
+
+For example, having two outbound interfaces in the captive portal.  One "free" and one "paid".  The "free" should likely be a private network, and the "paid" just accessing the internet.
+
+TBD: how people do this today?
