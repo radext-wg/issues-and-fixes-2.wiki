@@ -26,3 +26,13 @@ e.g. airplane which offers "free" access to the airplane web site, but everythin
 For example, having two outbound interfaces in the captive portal.  One "free" and one "paid".  The "free" should likely be a private network, and the "paid" just accessing the internet.
 
 TBD: how people do this today?
+
+## When does a session start?
+
+There was a big discussion in the WBA about this.  The general conclusion was that the session starts when the Access-Accept is received.
+
+However, the NAS doesn't need to send a `start` packet immediately.  For example, the user might get connected, something goes wrong (can't get DHCP), and then drops the session.  It may be useful then to send a delayed start, with `Acct-Delay-Time` set.  This means that "bad" sessions with no data / time don't hit the server.
+
+Depending on the use-case, the NAS could also make the determination that it's idea of the session start is delayed after the Access-Accept.  For example, the NAS could block all traffic until DHCP was done.  The session could therefor start after DHCP, which could be seconds or tens of seconds after the Access-Accept.
+
+However, that is a use-case specific definition.  Unless there are very good reasons otherwise, the default should be that the session starts when the Access-Accept is seen.
