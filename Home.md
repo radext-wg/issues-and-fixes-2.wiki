@@ -9,7 +9,7 @@ Please request access via the IETF [RADEXT WG](https://datatracker.ietf.org/wg/r
 ## Issues
 * The NAS repeatedly sends accounting start packets when the RADIUS server isn't available.  They fail the Start after retransmission interval * retransmission count.  Every 15 minutes they try and resend the start packet instead of switching to interims.
 
-* Every time they retransmit the start packe, the Event-Timestamp is updated to be the current time, so you have no idea when the subscriber came online.
+* Every time they retransmit the start packe, the Event-Timestamp is updated to be the time that the packet was sent, instead of the time the event happened.  So you have no idea when the subscriber came online.
 
 * Acct-Delay-Time is a garbage value, it starts off at zero, and then seems to cycle through some fixed numbers, going up to millions of seconds.
 
