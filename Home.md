@@ -9,7 +9,7 @@ Please request access via the IETF [RADEXT WG](https://datatracker.ietf.org/wg/r
 ## Issues
 * The NAS repeatedly sends accounting start packets when the RADIUS server isn't available.  They fail the Start after retransmission interval * retransmission count.  Every 15 minutes they try and resend the start packet instead of switching to interims.
 
-* Every time they retransmit the start packe, the Event-Timestamp is updated to be the time that the packet was sent, instead of the time the event happened.  So you have no idea when the subscriber came online.
+* Every time they retransmit the start packet, the Event-Timestamp is updated to be the time that the packet was sent, instead of the time the event happened.  So you have no idea when the subscriber came online.
 
 * Acct-Delay-Time is a garbage value, it starts off at zero, and then seems to cycle through some fixed numbers, going up to millions of seconds.
 
@@ -21,7 +21,7 @@ Please request access via the IETF [RADEXT WG](https://datatracker.ietf.org/wg/r
 
 * A different User-Name value is used for Access-Requests and Accounting-Requests so it is not possible to tie them together.  Reading 2866 etc. shows that this behavior isn't forbidden, likely because no one thought an implementation would be this bizarre.
 
-* The NAS-Identifier contains a copy of the NAS-Port-Id.  Which means that there is real NAS-Identifier sent in Access-Requests.
+* The NAS-Identifier contains a copy of the NAS-Port-Id.  Which means that there is no real NAS-Identifier sent in Access-Requests.
 
 * NAS-Port-ID values in Access-Requests and Accounting-Requests are different.
 
