@@ -17,6 +17,27 @@ In contrast, if the session starts the instant the RADIUS client receives the Ac
 
 The only worry then is sessions which are authenticated, but which are stopped before DHCP is done.  It's probably safe there to pretend that the session never existed, and the NAS can not send an accounting start.
 
+## Correlation between authentication and accounting
+
+RFC 2866 assumes that accounting operates entirely independently of authentication.  That is, there is essentially no requirement that the two processes have anything to do with each other.
+
+We should instead say that Accounting-Request packets for a session MUST be associated with a previous Access-Request / Access-Accept pair.  That is, it is possible to do authentication / authorization without accounting.  It is not possible to do accounting without authentication.  The alternative would be for the NAS to simply invent user sessions.
+
+The following attributes MAY be used to define an accounting session.  The same set of session definition attributes SHOULD be in both Access-Request and Accounting-Request packets for a session.  With only a few exceptions as noted below, the value of a particular session identification attribute MUST NOT change between the Access-Request and Accounting-Request for the same session.  There MUST be some overlap in session identification attributes between the Access-Request and Accounting-Request packets.  If this property is not enforced, then there is no way to reliably associate the Accounting-Request packet with a previous Access-Request packet.
+
+* NAS-Port
+* NAS-Port-ID
+* NAS-Identifier
+* NAS-IP-Address
+* NAS-IPv6-Address
+* Acct-Session-Id
+
+The exceptions are:
+
+* User-Name - in Accounting-Request, MUST be the same as the User-Name in the Access-Accept.  If there is no User-Name in the Access-Accept, then it MUST be the same as in the Access-Request.  (And presumably also for all packets in a challenge / response session)
+* Framed-IP-Address - this may not be available during authentication, but may be assigned in an Access-Accept or later via DHCP.
+* Framed-IPv6-Address - as above
+
 ## Captive portals and "free" vs "paid"
 
 Also if the local network wishes to offer some "free" access vs "paid" access, then it is up to them to figure out to separate that in RADIUS accounting messages.
