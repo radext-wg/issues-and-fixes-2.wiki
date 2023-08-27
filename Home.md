@@ -7,17 +7,20 @@ This Wiki is an "ad hoc" place-holder for issues that people find with RADIUS im
 Please request access via the IETF [RADEXT WG](https://datatracker.ietf.org/wg/radext/about/) [mailing list](mailto:radext@ietf.org)
 
 ## Issues
+
 * The NAS repeatedly sends accounting start packets when the RADIUS server isn't available.  They fail the Start after retransmission interval * retransmission count.  Every 15 minutes they try and resend the start packet instead of switching to interims.
 
-* Every time they retransmit the start packet, the Event-Timestamp is updated to be the time that the packet was sent, instead of the time the event happened.  So you have no idea when the subscriber came online.
+* Multiple implementations set the Event-Timestamp to be the time that the packet was sent, instead of the time the event happened.  This makes no sense.  This means that (for example) if the NAS is retransmitting accounting start packets for 30 minutes, then the start of the session is when the packet is finally received, and not when the session started.
 
-* Acct-Delay-Time is a garbage value, it starts off at zero, and then seems to cycle through some fixed numbers, going up to millions of seconds.
+* The Event-Timestamp should be when the event happened.  The Acct-Delay-Time is the time between the event and the packet being sent.   Once we have Event-Timestamp, the Acct-Delay-Time becomes significantly less useful.  There should be a sanity check that "Event-Timestamp is about now() - Acct-Delay-Time".  Which presumes that all clocks are synchronised.
+
+* Acct-Delay-Time is a garbage value, it starts off at zero, and then seems to cycle through some fixed numbers, going up to millions of seconds.  If you can't put a sane value into the field, then don't send it.
 
 * Acct-Input-Octets/Acct-Output-Octets have garbage values.  Doing some math, the average packet size is 2.7MB
 
-* When sending a Disconnect-Request, the re-authentication occurs several minutes after the packet has been received.  The reauthenticationg is driven by DHCP traffic, so this is perhaps not terrible.  What'is not expected is that the accounting start packet is then delayed by several minutes after the Access-Accept.
+* When sending a Disconnect-Request, the re-authentication occurs several minutes after the packet has been received.  The reauthenticationg is driven by DHCP traffic, so this is perhaps not terrible.  What is not expected is that the accounting start packet is then delayed by several minutes after the Access-Accept.
 
-* The NAS uses a global timer to send Interim-Updates.  Which means they send updates for every subscriber at the same time instead of staggering them, so it sends 10s of thousands of interims at the same time, and then nothing for 15 minutes.
+* The NAS uses a global timer to send Interim-Updates.  Which means they send updates for every subscriber at the same time instead of staggering them, so it sends 10s of thousands of interims at the same time, and then nothing for 15 minutes.  This is effectively a DoS attack.  The timers should start when the session starts, and the packets should be sent with jitter as per RFC 5080.
 
 * A different User-Name value is used for Access-Requests and Accounting-Requests so it is not possible to tie them together.  Reading 2866 etc. shows that this behavior isn't forbidden, likely because no one thought an implementation would be this bizarre.
 
