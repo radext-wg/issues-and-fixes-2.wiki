@@ -57,3 +57,23 @@ However, the NAS doesn't need to send a `start` packet immediately.  For example
 Depending on the use-case, the NAS could also make the determination that it's idea of the session start is delayed after the Access-Accept.  For example, the NAS could block all traffic until DHCP was done.  The session could therefor start after DHCP, which could be seconds or tens of seconds after the Access-Accept.
 
 However, that is a use-case specific definition.  Unless there are very good reasons otherwise, the default should be that the session starts when the Access-Accept is seen.
+
+## Bad packets vs Local failure
+
+RFC 2866 Section 2 says:
+
+```
+
+   If the RADIUS accounting server is unable to successfully record the
+   accounting packet it MUST NOT send an Accounting-Response
+   acknowledgment to the client.
+```
+
+The issue of "my DB is down" is very very different from the issue of "I don't know what to do with this packet.  Especially if such a packet arrives in the middle of a stream of packets which are recorded.  Failure to respond to one packet can cause spurious errors.
+
+The solution may be to reply with a `Protocol-Error` packet.  But many systems don't support them.
+
+Or instead perhaps send an `Accounting-Response` with `Error-Cause = ... unknown`?  So systems which support that can say "this data wasn't recorded".  And systems which don't support it will just keep going.
+
+i.e. not recording bad data is likely better than failing to record good data, because of some ??? issue with bad data.
+
