@@ -77,3 +77,12 @@ Or instead perhaps send an `Accounting-Response` with `Error-Cause = ... unknown
 
 i.e. not recording bad data is likely better than failing to record good data, because of some ??? issue with bad data.
 
+## Tying Access-Request to Accounting-Request
+
+Some systems may look for Access-Request packets as a "session start", and then refuse to record accounting packets if no prior Access-Accept was sent.  i.e. it only sends responses for sessions it believes should exist
+
+This behavior is almost always wrong.
+
+In a proxying / fail-over / load-balance system, some servers may not see Access-Request packets for a session.  But the accounting data is still never the less OK.
+
+Systems should record such data for later processing.
