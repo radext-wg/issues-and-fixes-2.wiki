@@ -86,3 +86,24 @@ This behavior is almost always wrong.
 In a proxying / fail-over / load-balance system, some servers may not see Access-Request packets for a session.  But the accounting data is still never the less OK.
 
 Systems should record such data for later processing.
+
+## Accounting Failures
+
+A RADIUS client should never disconnect user sessions if there is no reply to accounting messages.  RADIUS clients are sent policies by server, and then apply them,  Policies which are not sent should not be applied.  Vendors should not implement unusual behavior which is outside of accepted practice and the specifications.
+
+There is zero additional cost to the client to retain the state that it already has and needs to during normal service; byte counters, COA/user-name attributes, session times, when to disconnect, timers for when to send the next event, etc.
+
+This continues to be the same demands when the accounting server goes out to lunch too.
+
+The only cause for an increased demand of additional resource should be when Accounting-Stop packets start to accumulate.
+
+There are two choices:
+
+* prioritize revenue - fail closed (ie. disconnect users)
+* prioritize availability - fail open
+
+Current (and historical) practice is overwhelmingly to fail open.
+
+i.e. once a user is authenticated, their session is active until they hang up, or until policy states that the session should be disconnected.
+
+If the _combined_ authentication and accounting server is down, then _new_ sessions will not be created.  But this will have no affect on ongoing, authenticated, users.
