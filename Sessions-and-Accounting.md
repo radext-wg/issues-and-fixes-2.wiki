@@ -107,3 +107,11 @@ Current (and historical) practice is overwhelmingly to fail open.
 i.e. once a user is authenticated, their session is active until they hang up, or until policy states that the session should be disconnected.
 
 If the _combined_ authentication and accounting server is down, then _new_ sessions will not be created.  But this will have no affect on ongoing, authenticated, users.
+
+## Misses Interims and Stop
+
+Some systems randomly don't send stop packets.  Or, the stop packets are lost.  RADIUS has no real way to query the status of a connection.  `CoA-Request` is the closest thing, but not all systems support it.  And even if they did, it doesn't seem nice to be sending a CoA packet which doesn't do anything.
+
+In order for a "status query" to work, we would likely have to define a new packet type, which is complex.
+
+What we can do without adding a new packet type is to standardize the behavior of "one user on one port".  i.e. in the old dial-up days, a user would be on one port.  If the user dropped offline, eventually (or quickly) another user would log on using the same port.  So if the client missed sending a stop packet for the first session, it would still send a start packet for the second session.  The server would notice that a _new_ user was on the port, and then mark the previous user as disconnected.
