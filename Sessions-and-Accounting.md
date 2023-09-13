@@ -108,7 +108,7 @@ i.e. once a user is authenticated, their session is active until they hang up, o
 
 If the _combined_ authentication and accounting server is down, then _new_ sessions will not be created.  But this will have no affect on ongoing, authenticated, users.
 
-## Misses Interims and Stop
+## Missed Accounting Stop
 
 Some systems randomly don't send stop packets.  Or, the stop packets are lost.  RADIUS has no real way to query the status of a connection.  `CoA-Request` is the closest thing, but not all systems support it.  And even if they did, it doesn't seem nice to be sending a CoA packet which doesn't do anything.
 
