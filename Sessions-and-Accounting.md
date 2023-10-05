@@ -115,3 +115,25 @@ Some systems randomly don't send stop packets.  Or, the stop packets are lost.  
 In order for a "status query" to work, we would likely have to define a new packet type, which is complex.
 
 What we can do without adding a new packet type is to standardize the behavior of "one user on one port".  i.e. in the old dial-up days, a user would be on one port.  If the user dropped offline, eventually (or quickly) another user would log on using the same port.  So if the client missed sending a stop packet for the first session, it would still send a start packet for the second session.  The server would notice that a _new_ user was on the port, and then mark the previous user as disconnected.
+
+## Input / Output octets
+
+(https://datatracker.ietf.org/doc/html/rfc2866#section-5.3)[RFC 2866 Section 5.3] says:
+
+```
+  5.3.  Acct-Input-Octets
+
+   Description
+
+      This attribute indicates how many octets have been received from
+      the port over the course of this service being provided ...
+```
+
+This text was written when dial-up was common, and the meaning of `port` was clear.  Since then, many implementations have confused input/output octets / packets / etc.  In some cases, reversing them from the common definition.
+
+These attributes should be redefined as:
+
+```
+      This attribute indicates how many octets have been received by the RADIUS client
+      from the user device over the course of this service being provided ...
+```
