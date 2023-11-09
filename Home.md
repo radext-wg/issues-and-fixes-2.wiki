@@ -12,7 +12,9 @@ Please request access via the IETF [RADEXT WG](https://datatracker.ietf.org/wg/r
 
 * Multiple implementations set the Event-Timestamp to be the time that the packet was sent, instead of the time the event happened.  This makes no sense.  This means that (for example) if the NAS is retransmitting accounting start packets for 30 minutes, then the start of the session is when the packet is finally received, and not when the session started.
 
-* The Event-Timestamp should be when the event happened.  The Acct-Delay-Time is the time between the event and the packet being sent.   Once we have Event-Timestamp, the Acct-Delay-Time becomes significantly less useful.  There should be a sanity check that "Event-Timestamp is about now() - Acct-Delay-Time".  Which presumes that all clocks are synchronised.
+* The Event-Timestamp should be when the event happened.  The Acct-Delay-Time is the time between the event and the packet being sent.  
+
+ Once we have Event-Timestamp, the Acct-Delay-Time becomes significantly less useful.  There should be a sanity check that "Event-Timestamp is about now() - Acct-Delay-Time".  Which presumes that all clocks are synchronised.
 
 * Acct-Delay-Time is a garbage value, it starts off at zero, and then seems to cycle through some fixed numbers, going up to millions of seconds.  If you can't put a sane value into the field, then don't send it.
 
@@ -67,3 +69,28 @@ If a proxy relies on client retransmits to trigger outbound retransmits, then th
 * proxy retransmits
   * con: retransmissions are decoupled from the NAS.  This has ?? bad behavior?
   * pro: retransmissions are decoupled from the NAS.  Most NAS retransmissions ignore RFC5080, and just do fixed intervals.  Proxies are smarter, and can do exponential backoff, which lowers the impact of bad networks.
+
+### Reject delays
+
+Rejects should be delayed, so that badly behaving clients can't hammer servers:
+
+- supplicant is configured with a "perfectly valid" client certificate and proper config
+
+- CA revokes client certificate
+
+- supplicant has a known-good config, attempts to authenticate, server checks CRL, rejects
+
+- supplicant has a known-good config, attempts to authenticate, server checks CRL, rejects
+
+- supplicant has a known-good config, attempts to authenticate, server checks CRL, rejects
+
+- supplicant has a known-good config, attempts to authenticate, server checks CRL, rejects
+
+- ...
+
+So here it's not about retransmits at all. It's one end saying "I know I'm right" with the other saying "I know you're wrong" and then they keep yelling that at line speed.
+
+
+## Offsite Links
+
+https://radiatorsoftware.com/wp-content/uploads/rs-wifi-roaming-security-and-privacy-2023-05-23.pdf
