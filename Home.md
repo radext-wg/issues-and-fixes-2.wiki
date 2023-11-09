@@ -94,3 +94,5 @@ So here it's not about retransmits at all. It's one end saying "I know I'm right
 ## Offsite Links
 
 https://radiatorsoftware.com/wp-content/uploads/rs-wifi-roaming-security-and-privacy-2023-05-23.pdf
+
+https://datatracker.ietf.org/meeting/118/materials/slides-118-madinas-hackathon-openroaming-update-00
