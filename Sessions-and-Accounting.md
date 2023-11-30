@@ -38,6 +38,18 @@ The exceptions are:
 * Framed-IP-Address - this may not be available during authentication, but may be assigned in an Access-Accept or later via DHCP.
 * Framed-IPv6-Address - as above
 
+### Uniqueness of Acct-Session-Id
+
+Many vendors do not create unique values for Acct-Session-Id.  There is no excuse for this failure.
+
+RFC 2865 requires that Access-Requests contain a "globally and temporally unique" Request Authenticator.  If a NAS can do that for Access-Request packets, then it can do the same for Acct-Session-Id
+
+### Correlation of Start / Stop / interim-update
+
+As there is no definition of an accounting "session", there is (currently) no requirement that the NAS sends the same session identifying information in start / stop / interim-update packets.  The result is that administrators of RADIUS systems get packets which _might_ be correlated, and be for the same session.  Or maybe not?  It's impossible to tell in general.
+
+The solution is in part to mandate a unique value for Acct-Session-Id.  A related part is to require that the NAS sends the same session identifying information in all packets.  We do not need to define what those attributes are, but we _do_ need to require that they **do not change from packet to packet**.
+
 ## Captive portals and "free" vs "paid"
 
 Also if the local network wishes to offer some "free" access vs "paid" access, then it is up to them to figure out to separate that in RADIUS accounting messages.
