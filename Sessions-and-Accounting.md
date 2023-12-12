@@ -149,3 +149,13 @@ These attributes should be redefined as:
       This attribute indicates how many octets have been received by the RADIUS client
       from the user device over the course of this service being provided ...
 ```
+
+## Class Attribute
+
+Home servers use `Class` to uniquely label a session.  In part because `Acct-Session-Id` cannot be trusted.  However, NASes are typically poor at supporting `Class`.
+
+NASes MUST support a `Class` attribute of at least 32 octets.  They SHOULD support multiple `Class` attributes.   However, there isn't much need for a home server to add multiple `Class` attributes:  just create one `Class`, and associate multiple pieces of data with it.
+
+RFC 2866 says that Proxies MUST NOT modify an existing `Class`.  We should also say that proxies MUST NOT add their own `Class` to an `Access-Accept`.  Multiple proxies doing that could add many attributes, which would overwhelm the capabilities NAS, potentially leading to loss of the original Class attribute.
+
+Proxies also MUST NOT mangle session identification attributes.  Doing so would make it impossible for the home server to send a CoA/Disconnect for the user.
