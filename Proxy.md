@@ -46,6 +46,8 @@ This recommendation isn't perfect.  Other servers can still delete the Proxy-Sta
 
 This recommendation allows administrators and implementations to better detect inadvertent proxy loops, rather than deliberate misconfigurations.
 
+Proxies should also NOT copy the Proxy-State attributes from the proxied reply to their reply.  The downstream server may have deleted or modified the attributes.  Instead a proxy should copy the Proxy-State from the original request to the reply.
+
 ## Rate Limiting
 
 It is possible for a malicious client to send enormous amounts of packets to proxies in a roaming consortium.  There are a few different cases:
