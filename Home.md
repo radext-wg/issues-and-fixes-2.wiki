@@ -42,14 +42,6 @@ Please request access via the IETF [RADEXT WG](https://datatracker.ietf.org/wg/r
 
 * when should the NAS send the accounting start?  2866 doesn't define any way to know when a session starts.  It should probably be as soon as the Access-Accept is received.
 
-## EAP and fragmentation
-
-there's no way to signal the supplicant as to maximum MTU.
-
-With SDWAN, etc. max ethernet packet sizes can be small.  And UDP fragmentation is still broken.
-
-We likely want to move to RADIUS/1.1 to solve these issues, too.
-
 ## Proxying
 
 Proxy implementations differ on how they handle retransmission.  There was much discussion on this topic over the years in RADEXT, and the WG consensus (recorded somewhere?) was that proxies should be "pass through" for retransmissions.  i.e. they should retransmit only when clients retransmit, and should not have their own retransmission timers.
