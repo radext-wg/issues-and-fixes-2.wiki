@@ -41,6 +41,14 @@ Authentication servers MUST reply to all properly signed Access-Request packets.
 
 Home servers may be part of a roaming consortium, in which case it can receive packets from every possible client and proxy implementation.  as such, implementations MUST NOT silently discard properly formed RADIUS packets, simply because a particular attribute value, or combination of attributes was unexpected.
 
+## Cleaning up failed sessions
+
+In some cases, a misconfigured supplicant can have many outstanding EAP conversations which are partially completed.  e.g. if a supplicant doing PEAP is not configured with the correct CA for the server, it can start up EAP, and then fail part way through.  In normal cases, the supplicant signals this failure with a TLS alert "unknown CA".  That lets the server know that the supplicant is stopping the session, which lets the server clean up resources.
+
+However, some supplicants my not send this message.  Depending on supplicant configuration, EAP method, etc.  In those circumstances, the server is left with dangling sessions.  The server has no way of knowing if the packets are simply slow.  Servers usually have timers to expire incomplete sessions, but these timers may be many seconds.
+
+Servers should also be able to detect EAP sessions by inner identity, or perhaps by outer Calling-Station-ID.  If the server receives a request for a new session while a previous one is unfinished, the server should be able to detect that both sessions are for the same user / device.  The server can then free the old session immediately, rather than waiting for a timer.
+
 ## fragmentation
 
 there's no way to signal the supplicant as to maximum MTU.
