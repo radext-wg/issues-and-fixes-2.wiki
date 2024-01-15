@@ -65,3 +65,7 @@ Load balancing can be done a number of different ways:
 * round-robin.  This works for PAP / accounting.  But doesn't work for EAP.  Should only be used for accounting.
 
 * some kind of keyed load balancing
+
+## Changing Transports
+
+RFC 6613 does not discuss udp -> tcp -> udp proxying issues, and where retransmissions come from.
