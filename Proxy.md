@@ -4,13 +4,13 @@ Proxy implementations differ on how they handle retransmission.  There was much 
 
 It is not clear which method of operation is better, or why.
 
-Some proxies ignore all retransmissions from the client, and instead have their own timers for retransmission.
+Some proxies ignore all retransmissions from the client, and instead have their own timers for retransmission.  This process is discouraged.  See RFC 6613 Section 2.5, and RFC 3539 Section 2.8.
 
 Other implementations do not have their own timers, and instead retransmit when the NAS retransmits.  However, the danger here is that the retransmissions then are not always controlled by the NAS, but they can sometimes be triggered by badly written supplicants!  i.e. a supplicant which does not receive a response could "spam" the NAS with EAPoL packets, and a naive NAS would send a duplicate Access-Request.  Which the proxies would then blindly retransmit.
 
 Such behavior should be discouraged. [RFC5080 Section 2.2.1](https://datatracker.ietf.org/doc/html/rfc5080#section-2.2.1) defines retransmissions, but does not give a lower bound.  It also does not address the issues of proxies retransmitting due to client retransmits, or proxies implementing their own timers.
 
-If a proxy relies on client retransmits to trigger outbound retransmits, then the proxy MUST limit those retransmits to no more than one per second.  i.e. see the [patch in FreeRADIUS](https://github.com/FreeRADIUS/freeradius-server/commit/5250730f2b3)
+A proxy which relies on client retransmits to trigger outbound retransmits, then the proxy MUST limit those retransmits to no more than one per second.  i.e. see the [patch in FreeRADIUS](https://github.com/FreeRADIUS/freeradius-server/commit/5250730f2b3)
 
 ### Discuss pros and cons for client retransmits or proxy retransmits
 
