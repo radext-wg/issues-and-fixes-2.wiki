@@ -66,6 +66,22 @@ Load balancing can be done a number of different ways:
 
 * some kind of keyed load balancing
 
+RFC3539 has a lot of text on this, which has mostly been ignored.
+
 ## Changing Transports
 
-RFC 6613 does not discuss udp -> tcp -> udp proxying issues, and where retransmissions come from.
+RFC 6613 does not discuss udp -> tcp -> udp proxying issues, and where retransmissions come from.  Since there are no retransmissions over TCP, the server which proxies from TCP to UDP must instead run the retransmission timers itself.
+
+https://datatracker.ietf.org/doc/html/rfc6613#section-2.5 says this about proxies:
+
+```
+    Intrinsically, proxy systems operate with multiple control loops
+   instead of one end-to-end loop, and so they are less stable.  This is
+   true even for TCP-TCP proxies.  As discussed in [RFC3539], the only
+   way to achieve stability equivalent to a single TCP connection is to
+   mimic the end-to-end behavior of a single TCP connection.  This
+   typically is not achievable with an application-layer RADIUS
+   implementation, regardless of transport.
+```
+
+So there isn't a lot which can be done here.  We can give recommendations on what to do, but there is no "fix" which would work everywhere and be correct.  RFC 3539 Section 2.8 has more text on this subject.
