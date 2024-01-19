@@ -159,3 +159,9 @@ NASes MUST support a `Class` attribute of at least 32 octets.  They SHOULD suppo
 RFC 2866 says that Proxies MUST NOT modify an existing `Class`.  We should also say that proxies MUST NOT add their own `Class` to an `Access-Accept`.  Multiple proxies doing that could add many attributes, which would overwhelm the capabilities NAS, potentially leading to loss of the original Class attribute.
 
 Proxies also MUST NOT mangle session identification attributes.  Doing so would make it impossible for the home server to send a CoA/Disconnect for the user.
+
+## Simultaneous use and multiple logins
+
+Systems may want to limit multiple logins.  One approach is to discover that a user is logged in twice, and reject them.
+
+A pathological case is to accept the new connection, and send a `Disconnect-Request` for the old one.  This will result in the users "fighting" over a connection, and then no one will have long-term access.
