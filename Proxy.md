@@ -1,8 +1,6 @@
 ## Proxying
 
-Proxy implementations differ on how they handle retransmission.  There was much discussion on this topic over the years in RADEXT, and the WG consensus (recorded somewhere?) was that proxies should be "pass through" for retransmissions.  i.e. they should retransmit only when clients retransmit, and should not have their own retransmission timers.
-
-It is not clear which method of operation is better, or why.
+Proxy implementations differ on how they handle retransmission.  There was much discussion on this topic over the years in RADEXT, and the consensus (RFC3539( was that proxies should be "pass through" for retransmissions.  i.e. they should retransmit only when clients retransmit, and should not have their own retransmission timers.
 
 Some proxies ignore all retransmissions from the client, and instead have their own timers for retransmission.  This process is discouraged.  See RFC 6613 Section 2.5, and RFC 3539 Section 2.8.
 
