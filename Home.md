@@ -73,19 +73,19 @@ There could be different levels of implementation.  At a basic level a CoA-ACK c
 
 Non-Standardised workarounds for this are including all session attributes in Accounting-Requests, but, when used for timely reconciliation, this means interim-updates need to be sent at a greater frequency than would otherwise be required.
 
-### Use cases
+#### Use cases
 - Session and BSS/OSS reconciliation, i.e. make sure the subscriber is receiving the service they should.
 - Stale session detection.  Where only a single session per set of credentials is allowed, this allows accounting sessions to be forcefully closed in the accounting database if the CoA-Request is sent to active sessions and receives a NAK.  Disconnect-Request could be used for this... but we don't always want to disconnect the existing session, especially as this can lead to rapid session flip/flop in the case of a genuine incidence of credential sharing.
 
 
-## Bulk Accounting-Request transfer
+### Bulk Accounting-Request transfer
 Similar to DHCPv4 lease transfer.
 
 We could either piggyback on top of CoA, define a new packet type, or simply send an Accounting-On/Off to the NAS.  On receipt of one of these trigger packets, the NAS would send an interim-update for all active sessions.
 
 We could potentially define filtering attributes
 
-### Use cases
+#### Use cases
 - Migrating RADIUS servers or databases
 - Conveying network equipment between ISPs
 - Recovering rapidly after service disruption where interims aren't used
