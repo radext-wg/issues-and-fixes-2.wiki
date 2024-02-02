@@ -62,6 +62,33 @@ Rejects should be delayed, so that badly behaving clients can't hammer servers:
 
 So here it's not about retransmits at all. It's one end saying "I know I'm right" with the other saying "I know you're wrong" and then they keep yelling that at line speed.
 
+## Session probe packets
+### CoA variant for checking or retrieving session information
+
+Diameter allows the state of an active session to be retrieved from the NAS.  It would be useful to have similar capability for RADIUS.
+
+This could be a simple CoA-Request, with a special Service-Type (similar to Authenticate-Only), where the session doesn't terminate, and no new session attributes are applied, but in the CoA-Ack (assuming the session exists), attributes describing the session are returned.
+
+There could be different levels of implementation.  At a basic level a CoA-ACK comes back with no attributes, and the full implementation would contain session attributes.
+
+Non-Standardised workarounds for this are including all session attributes in Accounting-Requests, but, when used for timely reconciliation, this means interim-updates need to be sent at a greater frequency than would otherwise be required.
+
+### Use cases
+- Session and BSS/OSS reconciliation, i.e. make sure the subscriber is receiving the service they should.
+- Stale session detection.  Where only a single session per set of credentials is allowed, this allows accounting sessions to be forcefully closed in the accounting database if the CoA-Request is sent to active sessions and receives a NAK.  Disconnect-Request could be used for this... but we don't always want to disconnect the existing session, especially as this can lead to rapid session flip/flop in the case of a genuine incidence of credential sharing.
+
+
+## Bulk Accounting-Request transfer
+Similar to DHCPv4 lease transfer.
+
+We could either piggyback on top of CoA, define a new packet type, or simply send an Accounting-On/Off to the NAS.  On receipt of one of these trigger packets, the NAS would send an interim-update for all active sessions.
+
+We could potentially define filtering attributes
+
+### Use cases
+- Migrating RADIUS servers or databases
+- Conveying network equipment between ISPs
+- Recovering rapidly after service disruption where interims aren't used
 
 ## Offsite Links
 
