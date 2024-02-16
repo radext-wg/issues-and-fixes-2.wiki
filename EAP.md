@@ -56,3 +56,7 @@ there's no way to signal the supplicant as to maximum MTU.
 With SDWAN, etc. max ethernet packet sizes can be small.  And UDP fragmentation is still broken.
 
 We likely want to move to TCP / TLS / RADIUS/1.1 to solve these issues, too.  It doesn't solve the issue for AP to RADIUS server, but it does solve the "next hop" issue.
+
+## Access-Accept 
+
+When doing EAP, some APs will process `Access-Accept` without `EAP-Message`, and therefore without EAP Success.  While the 802.1X authentication is likely to not work when it's missing the `MS-MPPE-*-Key` attributes, this seems wrong.
