@@ -165,3 +165,11 @@ Proxies also MUST NOT mangle session identification attributes.  Doing so would 
 Systems may want to limit multiple logins.  One approach is to discover that a user is logged in twice, and reject them.
 
 A pathological case is to accept the new connection, and send a `Disconnect-Request` for the old one.  This will result in the users "fighting" over a connection, and then no one will have long-term access.
+
+## Accounting Retransmissions
+
+The requirement to update Acct-Delay-Time on accounting retransmissions hinders the "end-to-end" control loop and self-clocking discussed in [RFC 3539](https://datatracker.ietf.org/doc/html/rfc3539)
+
+In addition, if the packet has Event-Timestamp, then there is no need to update Acct-Delay-Time, as we know when the event happened.  Changing packets also increases the pressure on ID space, and prevents systems from doing dedup.  It means that systems are likely to see increased congestion, precisely when congestion avoidance is important.
+
+Clients therefore SHOULD send Event-Timestamp, and SHOULD NOT send Acct-Delay-Time in packets.
