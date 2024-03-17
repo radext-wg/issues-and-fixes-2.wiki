@@ -14,7 +14,7 @@ Please request access via the IETF [RADEXT WG](https://datatracker.ietf.org/wg/r
 
 * The Event-Timestamp should be when the event happened.  The Acct-Delay-Time is the time between the event and the packet being sent.  
 
- Once we have Event-Timestamp, the Acct-Delay-Time becomes significantly less useful.  There should be a sanity check that "Event-Timestamp is about now() - Acct-Delay-Time".  Which presumes that all clocks are synchronised.
+ Once we have Event-Timestamp, the Acct-Delay-Time becomes significantly less useful.  See the [accounting](https://github.com/radext-wg/issues-and-fixes-2/wiki/Sessions-and-Accounting/#Accounting-Retransmissions) page for details.
 
 * Acct-Delay-Time is a garbage value, it starts off at zero, and then seems to cycle through some fixed numbers, going up to millions of seconds.  If you can't put a sane value into the field, then don't send it.
 
