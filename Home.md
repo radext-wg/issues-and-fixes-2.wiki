@@ -6,7 +6,7 @@ This Wiki is an "ad hoc" place-holder for issues that people find with RADIUS im
 
 Please request access via the IETF [RADEXT WG](https://datatracker.ietf.org/wg/radext/about/) [mailing list](mailto:radext@ietf.org)
 
-## Issues
+## State Machine Issues
 
 * The NAS repeatedly sends accounting start packets when the RADIUS server isn't available.  They fail the Start after retransmission interval * retransmission count.  Every 15 minutes they try and resend the start packet instead of switching to interims.
 
@@ -89,6 +89,26 @@ We could potentially define filtering attributes
 - Migrating RADIUS servers or databases
 - Conveying network equipment between ISPs
 - Recovering rapidly after service disruption where interims aren't used
+
+## Protocol Design
+
+There are some "inventive" uses of RADIUS.  [RADIUS as a transport for device authentication](https://mailarchive.ietf.org/arch/msg/saag/5w7d9Q7fNoGe03cwXNdPq5ozLBA/).  Earlier messages in that thread describe the design in a little more detail.
+
+As best can be understood reading between the lines:
+
+* each device has network access, and is configured:
+  * with a static password (same for all devices) [link](https://mailarchive.ietf.org/arch/msg/saag/frfc5Pq3hkGzlsdNqsuGVu5GvNk/)
+  * to do EAP-TTLS (or PEAP with MS-CHAPv2)
+  * with ??? for the RADIUS shared secret
+  * to do RADIUS to ??? for "device authentication"
+
+The claim is that RADIUS is nothing more than "an extremely awkward transport mechanism for EAP-xTLS, with user = "anonymous" and password = some widely-known dummy value at the RADIUS level so there's no security there to begin with," and that RADIUS is being used "purely as a transport mechanism for something else."
+
+Such use-cases are firmly outside of the scope of RADIUS.  For one, what does it mean when an unauthenticated device does RADIUS, and gets an Access-Accept?  Is there some other network element which snoops that traffic, and then gives the device larger permissions / access based on the Access-Accept?
+
+It's difficult to understand what the actual design is, because the description is vague and confused.  Reading between the lines, it appears (perhaps as a guess) that RADIUS is being used as a home-grown alternative to [PANA](https://datatracker.ietf.org/doc/html/rfc5191).  Perhaps because PANA was never really deployed.  For example, there is an [OpenPANA](https://github.com/OpenPANA/openpana) on github, but there have been no code changes in 12+ years.
+
+In any case, systems MUST NOT use RADIUS with fixed user credentials that are shared across multiple machines.  Systems MUST NOT use RADIUS as a transport mechanism for other protocols.  Random systems on the network MUST NOT be configured to be RADIUS clients.
 
 ## Offsite Links
 
