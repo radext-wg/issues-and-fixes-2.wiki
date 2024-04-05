@@ -17,6 +17,10 @@ In contrast, if the session starts the instant the RADIUS client receives the Ac
 
 The only worry then is sessions which are authenticated, but which are stopped before DHCP is done.  It's probably safe there to pretend that the session never existed, and the NAS can not send an accounting start.
 
+## Rejects and Accounting
+
+When the server sends an Access-Reject, the NAS MUST NOT send any accounting packet for that session.  Many products do that today, and those packets are useless.
+
 ## Correlation between authentication and accounting
 
 RFC 2866 assumes that accounting operates entirely independently of authentication.  That is, there is essentially no requirement that the two processes have anything to do with each other.
