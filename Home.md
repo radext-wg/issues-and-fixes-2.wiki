@@ -66,7 +66,9 @@ So here it's not about retransmits at all. It's one end saying "I know I'm right
 
 Just because a single request/response times out it should not result in the upstream to be marked completely dead:
 
-> "be aware that the <REDACTED> marks the RADIUS server as dead for the Dead Time duration if a user does not respond to an MFA challenge."
+From a vendor's documentation:
+
+> "...be aware that the <REDACTED> marks the RADIUS server as dead for the Dead Time duration if a user does not respond to an MFA challenge."
 
 [`Status-Server` (RFC5997, section 4.3)](https://www.rfc-editor.org/rfc/rfc5997#section-4.3) is well suited to detect upstream 'aliveness' otherwise a method that focuses on if *all* requests timeout during a time frame that the upstream should be marked dead.
 
