@@ -177,3 +177,9 @@ The requirement to update Acct-Delay-Time on accounting retransmissions hinders 
 In addition, if the packet has Event-Timestamp, then there is no need to update Acct-Delay-Time, as we know when the event happened.  Changing packets also increases the pressure on ID space, and prevents systems from doing dedup.  It means that systems are likely to see increased congestion, precisely when congestion avoidance is important.
 
 Clients therefore SHOULD send Event-Timestamp, and SHOULD NOT send Acct-Delay-Time in packets.
+
+## Accounting timers
+
+Some implementations have a fixed timer for all interim accounting packets.  i.e. every 30 seconds, a timer fires, and the NAS sends accounting packets for all open sessions.  This process causes periodic load spikes, and contributes to network instability.
+
+Implementations MUST instead set timers based on individual sessions, ideally with jitter.
