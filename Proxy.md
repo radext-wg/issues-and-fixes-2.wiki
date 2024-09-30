@@ -68,6 +68,8 @@ RFC3539 has a lot of text on this, which has mostly been ignored.
 
 Systems SHOULD do load balancing based on a hash of Calling-Station-Id.  The alternative is to do "packet-by-packet" load balancing, which can break authentication methods which require multiple rounds.  i.e. EAP.
 
+Proxies which do not wish to examine packet contents MAY do load-balancing based on a hash of (client source IP + client source port).  That also gets good distribution.  But it assumes that all packets for one session (e.g. EAP) are originating from one client port.
+
 ## Changing Transports
 
 RFC 6613 does not discuss udp -> tcp -> udp proxying issues, and where retransmissions come from.  Since there are no retransmissions over TCP, the server which proxies from TCP to UDP must instead run the retransmission timers itself.
