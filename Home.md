@@ -62,7 +62,9 @@ Rejects should be delayed, so that badly behaving clients can't hammer servers:
 
 So here it's not about retransmits at all. It's one end saying "I know I'm right" with the other saying "I know you're wrong" and then they keep yelling that at line speed.
 
-## 'Dead' Servers
+## Client server communication
+
+### Dead servers
 
 Just because a single request/response times out it should not result in the upstream to be marked completely dead:
 
@@ -71,6 +73,18 @@ From a vendor's documentation:
 > "...be aware that the <REDACTED> marks the RADIUS server as dead for the Dead Time duration if a user does not respond to an MFA challenge."
 
 [`Status-Server` (RFC5997, section 4.3)](https://www.rfc-editor.org/rfc/rfc5997#section-4.3) is well suited to detect upstream 'aliveness' otherwise a method that focuses on if *all* requests timeout during a time frame that the upstream should be marked dead.
+
+### Idle timeouts
+
+For TCP, since the client is the one who initiated the connection, the client should be the one who closes the connection.  If both client and server have idle timeouts, then we could have conflict between them.  i.e. the client has an idle timeout of 900s, and the server has an idle timeout of 30s.  The server will then always close the connection before the clients timeout is reached.
+
+If the client aggressively opens connections even when there's no traffic, then the client will immediately reopen the connection.  
+
+*Question* depending on the client implementation, will the client aggressively re-open the connection until the "idle timeout" is reached?  or if the client aggressively reopens the connection even when there's no packets, why does the client even have an "idle timeout" setting?
+
+### Opening connections
+
+Should the client open connections even when there's no traffic?  i.e. "just in case" there's traffic, the client opens a connection.  Because TLS connection setup isn't free.  And, opening a connection before sending a packet means that the client has to queue the packet until the outgoing socket is ready.
 
 ## Session probe packets
 ### CoA variant for checking or retrieving session information
