@@ -72,6 +72,10 @@ From a vendor's documentation:
 
 > "...be aware that the <REDACTED> marks the RADIUS server as dead for the Dead Time duration if a user does not respond to an MFA challenge."
 
+i.e. the client sends an Access-Request, gets and Access-Challenge, and sends it to the user.  If the _user_ does not reply, then the client marks the _server_ as dead.  It is difficult to see why anyone would think this is appropriate behavior.
+
+_users_ should not be able to DoS a client by not responding to challenges.  A client should treat the server as alive or dead based _only_ on client to server communciation.
+
 [`Status-Server` (RFC5997, section 4.3)](https://www.rfc-editor.org/rfc/rfc5997#section-4.3) is well suited to detect upstream 'aliveness' otherwise a method that focuses on if *all* requests timeout during a time frame that the upstream should be marked dead.
 
 ### Idle timeouts
