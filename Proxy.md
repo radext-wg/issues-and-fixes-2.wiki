@@ -36,7 +36,7 @@ _As an aside, the original Merit RADIUS server would "copy" Proxy-State attribut
 
 Loops are partially detected by simply counting the number of Proxy-State attributes, and then rejecting packets which contain "too many" Proxy-State attributes.  (reject for auth, NAK for CoA, discard for Acct?)
 
-Proxy implementations SHOULD create Proxy-State using a site-local 128-bit value, taken from a secure random number generator.  This value can then be used to identify a particular proxy server, or set of servers.  This value should be the same for all packets proxied by the server.  This same value should be used by all "equivalent" proxies, such as ones used in a load-balance configuration.
+Proxy implementations SHOULD create Proxy-State using a site-local 64-bit value, taken from a secure random number generator.  This value can then be used to identify a particular proxy server, or set of servers.  This value should be the same for all packets proxied by the server.  This same value should be used by all "equivalent" proxies, such as ones used in a load-balance configuration.  Using 64 bits means that the chance of a hash collision is approximately one in 2^32, which should be sufficient.  i.e. there are significantly fewer than 2^32 RADIUS servers on the planet.
 
 Any one of the equivalent proxy servers can then examine Proxy-State, and look for their unique token.  If the token exists, then a loop has been detected.
 
