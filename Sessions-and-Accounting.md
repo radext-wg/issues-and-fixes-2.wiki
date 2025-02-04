@@ -183,3 +183,9 @@ Clients therefore SHOULD send Event-Timestamp, and SHOULD NOT send Acct-Delay-Ti
 Some implementations have a fixed timer for all interim accounting packets.  i.e. every 30 seconds, a timer fires, and the NAS sends accounting packets for all open sessions.  This process causes periodic load spikes, and contributes to network instability.
 
 Implementations MUST instead set timers based on individual sessions, ideally with jitter.
+
+## Accounting On/Off
+
+RFC 2866 says that all accounting packets have to contain Acct-Session-ID.  It's OK for that to be missing in On/Off packets, as Acct-Session-ID doesn't do anything there.
+
+For On/Off, all open sessions for that NAS should be closed as if an Accounting-Stop had been received, with the time of the Accounting On/Off.  None of the other session counters (input octets, etc.) are updated, but other actions should be taken.  e.g. IP address release, etc.
