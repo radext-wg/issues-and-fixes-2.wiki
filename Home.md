@@ -8,6 +8,8 @@ Please request access via the IETF [RADEXT WG](https://datatracker.ietf.org/wg/r
 
 ## State Machine Issues
 
+The following items summarize various issues with what we would call the RADIUS "state machine".  i.e. how RADIUS packets are handled, how data is managed between packets, etc.
+
 * The NAS repeatedly sends accounting start packets when the RADIUS server isn't available.  They fail the Start after retransmission interval * retransmission count.  Every 15 minutes they try and resend the start packet instead of switching to interims.
 
 * Multiple implementations set the Event-Timestamp to be the time that the packet was sent, instead of the time the event happened.  This makes no sense.  This means that (for example) if the NAS is retransmitting accounting start packets for 30 minutes, then the start of the session is when the packet is finally received, and not when the session started.
@@ -33,8 +35,27 @@ Please request access via the IETF [RADEXT WG](https://datatracker.ietf.org/wg/r
 * User-Name in CoA truncated at 43 chars.
 
 * Sending Class or User-Name in Access-Accepts results in authentication failing.
+  * if an implementation can't echo Class back in Accounting-Request, it should just not echo it back.  Failing authentication is bad
+  * As a result, any Class/User-Name not echoed in Accounting-Requests
+  * but realistically, there is no excuse for not echoing Class back.
 
-* As a result, any Class/User-Name not echoed in Accounting-Requests
+* Sending Class with binary data results in it not being echoed back in Accounting-Request packets
+  * this appears to be a naive / pedantic / inappropriate reading of RFC 2865 Section 5.3:
+
+```
+This Attribute is available to be sent by the server to the client
+in an Access-Accept and SHOULD be sent unmodified by the client to
+the accounting server as part of the Accounting-Request packet if
+accounting is supported.
+```
+
+  * The intent here is to say it `SHOULD be sent` in Accounting-Request packets.  The incorrect interpretation is that the implementation is free to randomly send it back (or not), depending on the contents of Class.  This interpretation missed the next sentence which is
+
+```
+The client MUST NOT interpret the attribute locally.
+```
+
+  * i.e. choosing to _not_ send Class back when it contains binary data is "interpreting the attribute locally", and is forbidden by the RFC.
 
 * RADIUS dynauth server that returned NAK when Message-Authenticator was in a dynauth request. The attribute is not required, but these kinds of small variations make it hard to create dynauth messages in multivendor systems.
 
