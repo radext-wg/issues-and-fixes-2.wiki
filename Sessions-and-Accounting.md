@@ -206,6 +206,12 @@ Similar requirements apply to Access-Request.  Any NAS identification attributes
 
 Packet counters MUST increment, and never go backwards.
 
+## Multiple Sessions
+
+Some NASes send different accounting streams for input and output traffic.  The packets for the stream tracking input packets have counters which are updated, but the output counters in those packets are always zero.  The situation is reversed for the stream tracking output packets.
+
+Don't start multiple stream for one session!
+
 ## Accounting Start
 
 RFC 2866 is missing text about when an accounting "start" is sent.  Some vendors send multiple accounting start packets for one session.  Some vendors send accounting start before the Access-Accept is received!
