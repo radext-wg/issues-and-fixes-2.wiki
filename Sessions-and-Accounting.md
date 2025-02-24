@@ -198,9 +198,11 @@ As a result, some vendors put different Acct-Session-ID values into Interim-Upda
 
 Similarly, some vendors put different User-Name, or NAS-IP-Address, etc. into accounting packets for the session.
 
-### Consistency of accounting packet contents
+### Consistency of packet contents
 
 All Accounting-Request packets for a session MUST contain the same Acct-Session-ID, User-Name, NAS-IP-Address, NAS-IPv6-Address, NAS-Identifier, and NAS-Port.  All Accounting-Request packets for a session SHOULD contain all of the same attributes, ideally in all the same order.  The only exception to the preceding suggestion is stop packets, which can contain an Acct-Terminate-Cause.
+
+Similar requirements apply to Access-Request.  Any NAS identification attributes should be the same in all Access-Request and Accounting-Request packets.
 
 Packet counters MUST increment, and never go backwards.
 
