@@ -189,3 +189,25 @@ Implementations MUST instead set timers based on individual sessions, ideally wi
 RFC 2866 says that all accounting packets have to contain Acct-Session-ID.  It's OK for that to be missing in On/Off packets, as Acct-Session-ID doesn't do anything there.
 
 For On/Off, all open sessions for that NAS should be closed as if an Accounting-Stop had been received, with the time of the Accounting On/Off.  None of the other session counters (input octets, etc.) are updated, but other actions should be taken.  e.g. IP address release, etc.
+
+## Acct-Session-ID
+
+RFC 2866 Section 5.1 says that Acct-Session-ID MUST be the same in start / stop packets.  RRC 2869 Section 2.1 defines Interim-Update, but only "envisions" that it contains the same attributes as a "stop" packet.  That behavior is not required via a MUST.
+
+As a result, some vendors put different Acct-Session-ID values into Interim-Update packets.  This behavior is wrong.
+
+Similarly, some vendors put different User-Name, or NAS-IP-Address, etc. into accounting packets for the session.
+
+### Consistency of accounting packet contents
+
+All Accounting-Request packets for a session MUST contain the same Acct-Session-ID, User-Name, NAS-IP-Address, NAS-IPv6-Address, NAS-Identifier, and NAS-Port.  All Accounting-Request packets for a session SHOULD contain all of the same attributes, ideally in all the same order.  The only exception to the preceding suggestion is stop packets, which can contain an Acct-Terminate-Cause.
+
+Packet counters MUST increment, and never go backwards.
+
+## Accounting Start
+
+RFC 2866 is missing text about when an accounting "start" is sent.  Some vendors send multiple accounting start packets for one session.  Some vendors send accounting start before the Access-Accept is received!
+
+Some vendors see an Access-Reject, and send an Accounting "stop" packet (no start) with zero session time.
+
+Accounting-Request packets for a session MUST NOT be sent until after an Access-Accept has been received.
