@@ -172,6 +172,8 @@ A pathological case is to accept the new connection, and send a `Disconnect-Requ
 
 ## Accounting Retransmissions
 
+We probably want to recommend that packets with `Acct-Type = Start` are retransmitted more aggressively than interim updates.  That way the session is marked as "started" more quickly.
+
 The requirement to update Acct-Delay-Time on accounting retransmissions hinders the "end-to-end" control loop and self-clocking discussed in [RFC 3539](https://datatracker.ietf.org/doc/html/rfc3539)
 
 In addition, if the packet has Event-Timestamp, then there is no need to update Acct-Delay-Time, as we know when the event happened.  Changing packets also increases the pressure on ID space, and prevents systems from doing dedup.  It means that systems are likely to see increased congestion, precisely when congestion avoidance is important.
