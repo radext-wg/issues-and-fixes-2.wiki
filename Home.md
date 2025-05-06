@@ -111,6 +111,8 @@ If the client aggressively opens connections even when there's no traffic, then 
 
 Should the client open connections even when there's no traffic?  i.e. "just in case" there's traffic, the client opens a connection.  Because TLS connection setup isn't free.  And, opening a connection before sending a packet means that the client has to queue the packet until the outgoing socket is ready.
 
+Existing clients also have fixed timers for reconnections.  i.e. if their certificates are expired, or if they have a certificate from a CA which is not recognized by the server.  Clients SHOULD use RFC 5080 style exponential backoffs for connection attempts.
+
 ## Session probe packets
 ### CoA variant for checking or retrieving session information
 
