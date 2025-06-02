@@ -1,14 +1,18 @@
 ## Proxying
 
-Proxy implementations differ on how they handle retransmission.  There was much discussion on this topic over the years in RADEXT, and the consensus (RFC3539( was that proxies should be "pass through" for retransmissions.  i.e. they should retransmit only when clients retransmit, and should not have their own retransmission timers.
+[RFC5080 Section 2.2.1](https://datatracker.ietf.org/doc/html/rfc5080#section-2.2.1) defines how a client should perform retransmissions.  It also does not address the issues of proxies retransmitting due to client retransmits, or proxies implementing their own timers.
 
-Some proxies ignore all retransmissions from the client, and instead have their own timers for retransmission.  This process is discouraged.  See RFC 6613 Section 2.5, and RFC 3539 Section 2.8.
+[RFC5080 Section 2.2.2](https://datatracker.ietf.org/doc/html/rfc5080#section-2.2.2) defines how a server can do deduplication of incoming packets.  However, it doesn't say what the proxy should do with retransmissions.  There are two choices, and proxies can either:
+
+Proxy implementations differ on how they handle retransmission.  There was much discussion on this topic over the years in RADEXT, and the consensus [RFC3539](https://datatracker.ietf.org/doc/html/rfc3539)  was that proxies should be "pass through" for retransmissions.  i.e. they should retransmit only when clients retransmit, and should not have their own retransmission timers.
+
+Some proxies ignore all retransmissions from the client, and instead have their own timers for retransmission.  This process is discouraged.  See [RFC 6613 Section 2.5](https://datatracker.ietf.org/doc/html/rfc6614#section-2.5) , and [RFC 3539 Section 2.8](https://datatracker.ietf.org/doc/html/rfc3539#section-2.8).
 
 Other implementations do not have their own timers, and instead retransmit when the NAS retransmits.  However, the danger here is that the retransmissions then are not always controlled by the NAS, but they can sometimes be triggered by badly written supplicants!  i.e. a supplicant which does not receive a response could "spam" the NAS with EAPoL packets, and a naive NAS would send a duplicate Access-Request.  Which the proxies would then blindly retransmit.
 
-Such behavior should be discouraged. [RFC5080 Section 2.2.1](https://datatracker.ietf.org/doc/html/rfc5080#section-2.2.1) defines retransmissions, but does not give a lower bound.  It also does not address the issues of proxies retransmitting due to client retransmits, or proxies implementing their own timers.
+There have been reports of implementations which act as both "pass through" forwarding _and_ implement their own retransmission timers.  i.e. packets are retransmitted in both situations, and not just one.  This effectively doubles the number of retransmitted packets.  This behavior contributes to packet storms and congestive failures.  These implementations are pathological, and should be fixed.
 
-A proxy which relies on client retransmits to trigger outbound retransmits, then the proxy MUST limit those retransmits to no more than one per second.  i.e. see the [patch in FreeRADIUS](https://github.com/FreeRADIUS/freeradius-server/commit/5250730f2b3)
+A proxy which relies on client retransmits to trigger outbound retransmits MUST also limit those retransmissions to no more than one per second.  This filter helps to prevent congestive collapse in the face of misbehaving clients.  i.e. see the [patch in FreeRADIUS](https://github.com/FreeRADIUS/freeradius-server/commit/5250730f2b3)
 
 ### Discuss pros and cons for client retransmits or proxy retransmits
 
@@ -16,15 +20,6 @@ A proxy which relies on client retransmits to trigger outbound retransmits, then
   * con: retransmissions are decoupled from the NAS.  This has ?? bad behavior?
   * pro: retransmissions are decoupled from the NAS.  Most NAS retransmissions ignore RFC5080, and just do fixed intervals.  Proxies are smarter, and can do exponential backoff, which lowers the impact of bad networks.
 
-Proxies _either_:
-
-* act as "pass through" forwarders for client packets (subject to rate limiting) and MUST NOT have their own retransmission timers
-
-_or_
-
-* have their own retransmission timers, and therefore MUST NOT forward retransmissions from clients.
-
-Implementations which implement both "pass through" forwarding _and_ their own retransmission timers contribute to packet storms and congestive failures.  These implementations are pathological, and should be fixed.
 
 ## Proxy-State
 
@@ -87,3 +82,5 @@ https://datatracker.ietf.org/doc/html/rfc6613#section-2.5 says this about proxie
 ```
 
 So there isn't a lot which can be done here.  We can give recommendations on what to do, but there is no "fix" which would work everywhere and be correct.  RFC 3539 Section 2.8 has more text on this subject.
+ase.
+
