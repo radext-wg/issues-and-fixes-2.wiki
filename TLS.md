@@ -14,7 +14,7 @@ I ([Heikki Vatiainen](https://github.com/h-vn)) made a short investigation on ho
 
 It seems that the changes mostly affect the TLS handshake when certificates are used. While the cipher suites, such as the ones defined in the TLS 1.3 RFC 8446, remain the same, asymmetric operations, such as key agreement and proof of private key possession, use the PQ algorithms.
 
-Things to note:
+Things I noticed:
 
 **First**, a PQ TLS handshake transfers a lot more data then a non-PQ
 handshake. Messages of a non-PQ TLS 1.3 handshake with just end-entity
