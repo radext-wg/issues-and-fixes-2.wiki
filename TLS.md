@@ -1,6 +1,6 @@
-# TLS
+# RADIUS over TLS issues.
 
-RADIUS over TLS issues.
+## NULL cipher suites
 
 Industrial control systems may suggest using TLS with NULL cipher suites (IEC 62351-8:2020 allows TLS_RSA_WITH_NULL_SHA256).  The purpose is apparently to allow network intrusion detection systems to inspect the traffic.  Which means that they don't need TLS MITM solutions.
 
