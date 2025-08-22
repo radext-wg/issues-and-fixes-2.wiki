@@ -91,7 +91,7 @@ Between 40 and 50 IP layer messages sent and received.
 Parameters negotiated with the handshake:
 * Cipher Suite: TLS_EAS_256_GCM_SHA384
 * Key Share Group: X25519MLKEM768
-* Certificate verify for both server and client: mldsa87
+* Certificate verify signature algorithm for both server and client: mldsa87
 
 ```
 Certificate:
@@ -176,7 +176,7 @@ About 15 IP layer messages sent and received.
 Parameters negotiated with the handshake:
 * Cipher Suite: TLS_EAS_256_GCM_SHA384
 * Key Share Group: x25519
-* Certificate verify for both server and client: ecdsa_secp256r1_sha256
+* Certificate verify signature algorithm for both server and client: ecdsa_secp256r1_sha256
 
 ```
 Certificate:
