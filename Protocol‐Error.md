@@ -22,29 +22,31 @@ messages.
 
 * 700-799 are other fatal errors committed by a RADIUS client
 
-
-| Value  | Description                             | Reference  | Action
+| Value  | Description                             | Reference  | Summary
 |------  |-----------                              |----------  | -------
-| 201    | Residual Session Context Removed        | [RFC5176]  | 
-| 202    | Invalid EAP Packet (Ignored)            | [RFC5176]	| 
-| 401    | Unsupported Attribute                   | [RFC5176]	| 
-| 402    | Missing Attribute                       | [RFC5176]	| 
-| 403    | NAS Identification Mismatch             | [RFC5176]	| 
-| 404    | Invalid Request                         | [RFC5176]	| 
-| 405    | Unsupported Service                     | [RFC5176]	| 
-| 406    | Unsupported Extension                   | [RFC5176]	| 
-| 407    | Invalid Attribute Value                 | [RFC5176]	| 
-| 501    | Administratively Prohibited             | [RFC5176]	| 
-| 502    | Request Not Routable (Proxy)            | [RFC5176]	| re-proxy to a different destination
-| 503    | Session Context Not Found               | [RFC5176]	| 
-| 504    | Session Context Not Removable           | [RFC5176]	| 
-| 505    | Other Proxy Processing Error            | [RFC5176]	| re-proxy to a different destination
-| 506    | Resources Unavailable                   | [RFC5176]	| 
-| 507    | Request Initiated                       | [RFC5176]	| 
-| 508    | Multiple Session Selection Unsupported  | [RFC5176]	| 
-| 509    | Location-Info-Required                  | [RFC5580]	| 
-| 601    | Response Too Big                        | [RFC7930]	| Link-local
+| 201    | Residual Session Context Removed        | [RFC5176]  | Ignore (success packets only)
+| 202    | Invalid EAP Packet (Ignored)            | [RFC5176]	| Ignore (success packets only)
+| 401    | Unsupported Attribute                   | [RFC5176]	| Only in response, if the request ...
+| 402    | Missing Attribute                       | [RFC5176]	| Only in response, if the request ...
+| 403    | NAS Identification Mismatch             | [RFC5176]	| Only in CoA or Disconnect Request packets
+| 404    | Invalid Request                         | [RFC5176]	| Only in response packet
+| 405    | Unsupported Service                     | [RFC5176]	| Only in response to CoA-Request
+| 406    | Unsupported Extension                   | [RFC5176]	| Proxy has sent request, and received ICMP port unreachable
+| 407    | Invalid Attribute Value                 | [RFC5176]	| Only in response
+| 501    | Administratively Prohibited             | [RFC5176]	| Only in response to CoA-Request or Disconnect-Request
+| 502    | Request Not Routable (Proxy)            | [RFC5176]	| Proxy request is not routable
+| 503    | Session Context Not Found               | [RFC5176]	| Only in response to CoA-Request or Disconnect-Request
+| 504    | Session Context Not Removable           | [RFC5176]	| Only in response to CoA-Request or Disconnect-Request
+| 505    | Other Proxy Processing Error            | [RFC5176]	| Proxy failed for non-routing errors
+| 506    | Resources Unavailable                   | [RFC5176]	| Only in response
+| 507    | Request Initiated                       | [RFC5176]	| Only in response to CoA-Request
+| 508    | Multiple Session Selection Unsupported  | [RFC5176]	| Only in response to CoA-Request or Disconnect-Request
+| 509    | Location-Info-Required                  | [RFC5580]	| Only in response to Access-Request
+| 601    | Response Too Big                        | [RFC7930]	| Only in response to Access-Request, and is link-local
 
+The values for Error-Cause are organized by by fatal / non-fatal and then client / server.  The assigned value could apply to all Request packets, or only some of them.  The assigned value could apply to all Response packets, or only some of them.  As such, each value is really a specific case all by itself.
+
+The needs of Protocol-Error are likely different.  i.e. We probably need a separate series of numbers for Protocol-Error.
 
 ## Individual Definitions
 
@@ -120,4 +122,27 @@ server.
 
 "**Location-Info-Required**" is a fatal error.  The RADIUS server has sent Requested-Location-Info in an Access-Challenge, but the next Access-Request does not contain Location-Information, or does not contain the requested Location-Information.
 
-"Response Too Big" is a fatal error sent when a server receives Access-Request which is larger than it would like to accept.  _Alan: OK, so is this sent when the server reads a packet into a 4K buffer, and the RADIUS header says it's 16K long?  i.e. the UDP packet is truncated?  Is the server supposed to reply, when it cannot validate the packet signature?  This seems like an attack vector.  Or, if the server can receive the full packet, why reply with a "Response Too Big" value?_
+"**Response Too Big**" is a fatal error sent when a server receives Access-Request which is larger than it would like to accept.  _Alan: OK, so is this sent when the server reads a packet into a 4K buffer, and the RADIUS header says it's 16K long?  i.e. the UDP packet is truncated?  Is the server supposed to reply, when it cannot validate the packet signature?  This seems like an attack vector.  Or, if the server can receive the full packet, why reply with a "Response Too Big" value?_
+
+## Do we need to change anything?
+
+The following table includes only those values which are appropriate for Protocol-Error, and shows what a proxy should do when receiving the error.
+
+For a NAS, the "send to NAS" action means "permanent failure".  Other actions allow the NAS to send the packet to a different destination.
+
+| Value  | Description                             | Reference  | Action
+|------  |-----------                              |----------  | -------
+| 401    | Unsupported Attribute                   | [RFC5176]	| send to NAS.
+| 402    | Missing Attribute                       | [RFC5176]	| send to NAS.
+| 404    | Invalid Request                         | [RFC5176]	| send to NAS.
+| 405    | Unsupported Service                     | [RFC5176]	| send to NAS.
+| 406    | Unsupported Extension                   | [RFC5176]	| re-proxy (_this is really "destination port is not reachable)
+| 407    | Invalid Attribute Value                 | [RFC5176]	| send to NAS.
+| 502    | Request Not Routable (Proxy)            | [RFC5176]	| re-proxy
+| 505    | Other Proxy Processing Error            | [RFC5176]	| re-proxy
+
+Do we need other values for a proxy?  What other issues do we have?  Do we want to add more errors to indicate additional problems seen by the "next hop" server?  Or do they even matter?
+
+Do we want to drop / rename "Unsupported Extension"?
+
+Do we want to add "Unsupported Request", when we receive (e.g.) an Accounting-Request, but don't want to support it?
