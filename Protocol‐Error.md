@@ -1,5 +1,28 @@
 What do we do with individual Error-Cause values in the Protocol-Error packet?
 
+
+RFC 5176 focusses on CoA and Disconnect packets.  But the value ranges should (mostly) apply to 
+
+* 0-199 and 300-399 are reserved.
+
+* 200-299 represent successful completion, so that these
+values may only be sent within Disconnect-ACK or CoA-ACK message
+and MUST NOT be sent within a Disconnect-NAK or CoA-NAK.
+
+* 400-499 represent fatal errors committed by the RADIUS server, so
+that they MAY be sent within CoA-NAK or Disconnect-NAK messages,
+and MUST NOT be sent within CoA-ACK or Disconnect-ACK messages.
+
+* 500-599 represent fatal errors occurring on a NAS or RADIUS
+proxy, so that they MAY be sent within CoA-NAK and Disconnect-NAK
+messages, and MUST NOT be sent within CoA-ACK or Disconnect-ACK
+messages.
+
+* 600-699 are other fatal errors committed by a RADIUS server
+
+* 700-799 are other fatal errors committed by a RADIUS client
+
+
 | Value  | Description                             | Reference  | Action
 |------  |-----------                              |----------  | -------
 | 201    | Residual Session Context Removed        | [RFC5176]  | 
@@ -21,3 +44,80 @@ What do we do with individual Error-Cause values in the Protocol-Error packet?
 | 508    | Multiple Session Selection Unsupported  | [RFC5176]	| 
 | 509    | Location-Info-Required                  | [RFC5580]	| 
 | 601    | Response Too Big                        | [RFC7930]	| Link-local
+
+
+## Individual Definitions
+
+The individual definitions are given below, with comments in _italics_.
+
+"**Residual Session Context Removed**" is sent in response to a
+Disconnect-Request if the user session is no longer active, but
+residual session context was found and successfully removed.  This
+value is only sent within a Disconnect-ACK and MUST NOT be sent
+within a CoA-ACK, Disconnect-NAK or CoA-NAK.
+
+"**Invalid EAP Packet (Ignored)**" is a non-fatal error that MUST NOT be
+sent by implementations of this specification.  _Alan: This doesn't make a lot of sense, unless it's for Access-Request packets?_
+
+"**Unsupported Attribute**" is a fatal error sent if a Request contains
+an attribute (such as a Vendor-Specific or EAP-Message Attribute)
+that is not supported.
+
+"**Missing Attribute**" is a fatal error sent if critical attributes
+(such as NAS or session identification attributes) are missing from a
+Request.
+
+"**NAS Identification Mismatch**" is a fatal error sent if one or more
+NAS identification attributes (see [Section 3](https://datatracker.ietf.org/doc/html/rfc3576#section-3).) do not match the
+identity of the NAS receiving the Request. _This error is specific to CoA-Request and Disconnect-Request._
+
+"**Invalid Request**" is a fatal error sent if some other aspect of the
+Request is invalid, such as if one or more attributes (such as EAP-
+Message Attribute(s)) are not formatted properly.
+
+"**Unsupported Service**" is a fatal error sent if a Service-Type
+Attribute included with the Request is sent with an invalid or
+unsupported value.
+
+"**Unsupported Extension**" is a fatal error sent due to lack of support
+for an extension such as Disconnect and/or CoA messages.  This will
+typically be sent by a proxy receiving an ICMP port unreachable
+message after attempting to forward a Request to the NAS.
+
+"**Administratively Prohibited**" is a fatal error sent if the NAS is
+configured to prohibit honoring of Request messages for the specified
+session. _i.e. This session cannot be changed with CoA, or administratively disconnected via Disconnect._
+
+"**Request Not Routable**" is a fatal error which MAY be sent by a RADIUS
+proxy and MUST NOT be sent by a NAS.  It indicates that the RADIUS
+proxy was unable to determine how to route the Request to the NAS.
+For example, this can occur if the required entries are not present
+in the proxy's realm routing table.
+
+"**Session Context Not Found**" is a fatal error sent if the session
+context identified in the Request does not exist on the NAS.
+
+"**Session Context Not Removable**" is a fatal error sent in response to
+a Disconnect-Request if the NAS was able to locate the session
+context, but could not remove it for some reason.  It MUST NOT be
+sent within a CoA-ACK, CoA-NAK or Disconnect-ACK, only within a
+Disconnect-NAK.
+
+"**Other Proxy Processing Error**" is a fatal error sent in response to a
+Request that could not be processed by a proxy, for reasons other
+than routing.
+
+"**Resources Unavailable**" is a fatal error sent when a Request could
+not be honored due to lack of available NAS resources (memory, non-
+volatile storage, etc.).
+
+"**Request Initiated**" is a fatal error sent in response to a Request
+including a Service-Type Attribute with a value of "Authorize Only".
+It indicates that the Disconnect-Request or CoA-Request has not been
+honored, but that a RADIUS Access-Request including a Service-Type
+Attribute with value "Authorize Only" is being sent to the RADIUS
+server.
+
+"**Location-Info-Required**" is a fatal error.  The RADIUS server has sent Requested-Location-Info in an Access-Challenge, but the next Access-Request does not contain Location-Information, or does not contain the requested Location-Information.
+
+"Response Too Big" is a fatal error sent when a server receives Access-Request which is larger than it would like to accept.  _Alan: OK, so is this sent when the server reads a packet into a 4K buffer, and the RADIUS header says it's 16K long?  i.e. the UDP packet is truncated?  Is the server supposed to reply, when it cannot validate the packet signature?  This seems like an attack vector.  Or, if the server can receive the full packet, why reply with a "Response Too Big" value?_
