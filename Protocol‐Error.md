@@ -146,3 +146,5 @@ Do we need other values for a proxy?  What other issues do we have?  Do we want 
 Do we want to drop / rename "Unsupported Extension"?
 
 Do we want to add "Unsupported Request", when we receive (e.g.) an Accounting-Request, but don't want to support it?
+
+Do we want to add "No response", indicating that the proxy didn't receive a response?
