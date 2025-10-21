@@ -136,7 +136,7 @@ For a NAS, the "send to NAS" action means "permanent failure".  Other actions al
 | 402    | Missing Attribute                       | [RFC5176]	| send to NAS.
 | 404    | Invalid Request                         | [RFC5176]	| send to NAS.
 | 405    | Unsupported Service                     | [RFC5176]	| send to NAS.
-| 406    | Unsupported Extension                   | [RFC5176]	| re-proxy (_this is really "destination port is not reachable)
+| 406    | Unsupported Extension                   | [RFC5176]	| re-proxy _this is really "destination port is not reachable_
 | 407    | Invalid Attribute Value                 | [RFC5176]	| send to NAS.
 | 502    | Request Not Routable (Proxy)            | [RFC5176]	| re-proxy
 | 505    | Other Proxy Processing Error            | [RFC5176]	| re-proxy
