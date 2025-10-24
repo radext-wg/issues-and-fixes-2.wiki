@@ -176,7 +176,7 @@ Should we add:
 
 * "Overload", indicating that the other end received the response, but can't send it?
 
-== Protocol-Error and NAK
+## Protocol-Error and NAK
 
 RFC2865 is silent on what to do when a server received an Access-Request, and couldn't process it.  In contrast, RFC2866 says "silently discard".  RFC5176 also says that CoA / Disconnect packets are silently discarded if they contain Event-Timestamp with a weird value!  
 
