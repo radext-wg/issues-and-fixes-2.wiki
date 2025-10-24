@@ -1,3 +1,20 @@
+Protocol-Error is best reserved for the situation of "I received a well-formed, authentic packet from a known peer, and I can't process it".  For other situations, we likely don't want to use Protocol-Error.
+
+  When packets are dropped, they can be dropped for a few reasons:
+
+*  when the reason is security (unknown peer, invalid authenticator, etc.), the server MUST NOT reply with any packet.
+
+* when the reason is misconfiguration, such as Accounting on a port which doesn't accept it, this is really a link negotiation problem.  The server should send a message indicating misconfiguration.  "Don't send me ANY accounting packets".
+
+* when the reason is overloaded, this is likely again a link negotiation problem.  The server should send a message saying "slow down". 
+  * whether or not the server should reply to all overload packets is an issue for later
+
+* when the server is operating normally, and *some* packets can't get processed, Protocol-Error is reasonable.
+
+  i.e. "You sent me a packet for @example.com, but I can't currently forward packets to it, sorry!"
+
+## Error-Cause
+
 What do we do with individual Error-Cause values in the Protocol-Error packet?
 
 
