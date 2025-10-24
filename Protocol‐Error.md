@@ -175,3 +175,25 @@ Should we add:
 * "No response", indicating that the proxy didn't receive a response?
 
 * "Overload", indicating that the other end received the response, but can't send it?
+
+== Protocol-Error and NAK
+
+RFC2865 is silent on what to do when a server received an Access-Request, and couldn't process it.  In contrast, RFC2866 says "silently discard".  RFC5176 also says that CoA / Disconnect packets are silently discarded if they contain Event-Timestamp with a weird value!  
+
+In contrast, RFF8559 (CoA proxying) explicitly considers the problem of forwarding failed:
+
+```
+Section 5.2 CoA proxying
+
+   ...
+
+   If the proxy cannot find a destination for the request or if no
+   Operator-Name attribute exists in the request, the proxy will return
+   a CoA-NAK with Error-Cause 502 ("Request Not Routable").
+```
+
+In this situation, some implementations will synthesize an Access-Reject, on the theory that _a_ reply is better than _no_ reply.  The RADEXT WG had a number of discussions about this many years ago, but the issue was never addressed.
+
+We likely want to have a proxy synthesize an Access-Reject message in the above situation, too.
+
+If we want to fix accounting, we would also need to define an Accounting-NAK response.  It's likely easier to just stick with Protocol-Error there.
