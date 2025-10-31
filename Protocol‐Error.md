@@ -175,6 +175,7 @@ Should we add:
 * "No response", indicating that the proxy didn't receive a response?
 
 * "Overload", indicating that the other end received the response, but can't send it?
+  * overload should really be separate signalling on the client-server path.  i.e. not piggy-backing onto unrelated packets.  But doing it in each packet isn't completely terrible
 
 ## Protocol-Error and NAK
 
