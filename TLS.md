@@ -10,7 +10,7 @@ This is a pretty large disaster.
 
 
 ## Post Quantum when certificates and keyshare are PQ secure
-Edit on 2025-11-01: Added a paragraph **Zero**.
+Edit on 2025-11-01: Added a paragraph **Zeroth**.
 
 I ([Heikki Vatiainen](https://github.com/h-vn)) made a short investigation on how the use of Post Quantum (PQ) cryptographic algorithms affects Radius over TLS.
 
