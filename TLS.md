@@ -9,12 +9,16 @@ However, if the default secret "radsec" is used, this means that the RADIUS pack
 This is a pretty large disaster.
 
 
-## Post Quantum
+## Post Quantum when certificates and keyshare are PQ secure
+Edit on 2025-11-01: Added a paragraph **Zero**.
+
 I ([Heikki Vatiainen](https://github.com/h-vn)) made a short investigation on how the use of Post Quantum (PQ) cryptographic algorithms affects Radius over TLS.
 
 It seems that the changes mostly affect the TLS handshake when certificates are used. While the cipher suites, such as the ones defined in the TLS 1.3 RFC 8446, remain the same, asymmetric operations, such as key agreement and proof of private key possession, use the PQ algorithms.
 
 Things I noticed:
+
+**Zeroth**, added on 2025-11-01: TLS 1.3 can already do traditional key exchange with next-generation key exchange. This is [x25519mlkem768](https://datatracker.ietf.org/doc/html/draft-ietf-tls-ecdhe-mlkem#name-x25519mlkem768) shown below. This solves the problem with saving data now and decrypting it later. Because time machines do not exist, PQ secure certificates for private key possession are not needed until the traditional algorithms are broken. A key exchange done in the past remains secure even when a traditional protocol was used for private key possession.
 
 **First**, a PQ TLS handshake transfers a lot more data then a non-PQ
 handshake. Messages of a non-PQ TLS 1.3 handshake with just end-entity
