@@ -168,6 +168,8 @@ Do we need other values for a proxy?  What other issues do we have?  Do we want 
 
 Do we want to drop / rename "Unsupported Extension"?  Do we want to separate the error cases of "can't connect", with "all outbound connections are full"?
 
+Can the errors be chained? When a server replies with a Protocol-Error, can the reply receiver trigger a Procol-Error? This might be useful with proxy chains.
+
 Should we add:
 
 * "Unsupported Request", when we receive (e.g.) an Accounting-Request, but don't want to support it?
