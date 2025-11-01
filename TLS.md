@@ -18,7 +18,7 @@ It seems that the changes mostly affect the TLS handshake when certificates are 
 
 Things I noticed:
 
-**Zeroth**, added on 2025-11-01: TLS 1.3 can already do traditional key exchange with next-generation key exchange. This is [x25519mlkem768](https://datatracker.ietf.org/doc/html/draft-ietf-tls-ecdhe-mlkem#name-x25519mlkem768) shown below. This solves the problem with saving data now and decrypting it later. Because time machines do not exist, PQ secure certificates for private key possession are not needed until the traditional algorithms are broken. A key exchange done in the past remains secure even when a traditional protocol was used for private key possession.
+**Zeroth**, added on 2025-11-01: TLS 1.3 can already do traditional key exchange with next-generation key exchange. A widely, and often automatically, used method is [x25519mlkem768](https://datatracker.ietf.org/doc/html/draft-ietf-tls-ecdhe-mlkem#name-x25519mlkem768) shown below. This solves the problem with saving data now and decrypting it later. Because time machines do not exist, PQ secure certificates for private key possession are not needed until the traditional algorithms are broken. A key exchange done in the past remains secure even when a traditional protocol was used for private key possession.
 
 **First**, a PQ TLS handshake transfers a lot more data then a non-PQ
 handshake. Messages of a non-PQ TLS 1.3 handshake with just end-entity
