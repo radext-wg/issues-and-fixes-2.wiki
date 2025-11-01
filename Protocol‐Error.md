@@ -177,7 +177,7 @@ Should we add:
 * "Overload", indicating that the other end received the response, but can't send it?
   * overload should really be separate signalling on the client-server path.  i.e. not piggy-backing onto unrelated packets.  But doing it in each packet isn't completely terrible
 
-* A new attribute type that the the server can use for telling which attribute it considers faulty. See Diameter Failed-AVP for an example https://www.rfc-editor.org/rfc/rfc6733.html#section-7.5
+* A new attribute type that the server can use for telling which attribute it considers faulty. See Diameter Failed-AVP for an example https://www.rfc-editor.org/rfc/rfc6733.html#section-7.5 This works in practive very well. Added by Heikki Vatiainen
 
 ## Protocol-Error and NAK
 
