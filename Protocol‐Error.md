@@ -177,6 +177,8 @@ Should we add:
 * "Overload", indicating that the other end received the response, but can't send it?
   * overload should really be separate signalling on the client-server path.  i.e. not piggy-backing onto unrelated packets.  But doing it in each packet isn't completely terrible
 
+* A new attribute type that the the server can use for telling which attribute it considers faulty. See Diameter Failed-AVP for an example https://www.rfc-editor.org/rfc/rfc6733.html#section-7.5
+
 ## Protocol-Error and NAK
 
 RFC2865 is silent on what to do when a server received an Access-Request, and couldn't process it.  In contrast, RFC2866 says "silently discard".  RFC5176 also says that CoA / Disconnect packets are silently discarded if they contain Event-Timestamp with a weird value!  
