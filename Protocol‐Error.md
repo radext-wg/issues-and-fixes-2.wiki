@@ -181,6 +181,21 @@ Should we add:
 
 * A new attribute type that the server can use for telling which attribute it considers faulty. See Diameter Failed-AVP for an example https://www.rfc-editor.org/rfc/rfc6733.html#section-7.5 This works in practive very well. Added by Heikki Vatiainen
 
+* we likely need dedicated error ranges for "link local" errors.  Right now, they are mixed in with other numbers.  That way new numbers can be added, and clients don't need to be updated to understand these specific errors.
+
+* A new attribute such as Server-Information (from Status-Realm).  If there's a link-local error such as "request not routable", the proxy should send the request to another server, but _not_ to a server which part of the "same" server pool.  e.g. for load balancing.  Maybe we can avoid this if we have a dedicated error range for link-local errors.  "Send to other server in the same pool", or "send it to a completely different server".
+
+* Additional error causes:
+  * Cannot modify the packet.
+  * Can't add a proxy state.
+  * All home servers are down
+  * All home servers are full
+  * Proxy didn't get a response.
+  * accounting failure, or CoA-NAK failure - unable to take requested action
+
+
+
+
 ## Protocol-Error and NAK
 
 RFC2865 is silent on what to do when a server received an Access-Request, and couldn't process it.  In contrast, RFC2866 says "silently discard".  RFC5176 also says that CoA / Disconnect packets are silently discarded if they contain Event-Timestamp with a weird value!  
