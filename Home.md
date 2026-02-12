@@ -83,6 +83,8 @@ Rejects should be delayed, so that badly behaving clients can't hammer servers:
 
 So here it's not about retransmits at all. It's one end saying "I know I'm right" with the other saying "I know you're wrong" and then they keep yelling that at line speed.
 
+Some devices (e..g iOS) can respond to a reject by immediately trying again. This is pathological, and should be avoided.
+
 ## Client server communication
 
 ### Dead servers
