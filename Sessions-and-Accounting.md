@@ -221,3 +221,35 @@ RFC 2866 is missing text about when an accounting "start" is sent.  Some vendors
 Some vendors see an Access-Reject, and send an Accounting "stop" packet (no start) with zero session time.
 
 Accounting-Request packets for a session MUST NOT be sent until after an Access-Accept has been received.
+
+## Closing session and immediately re-opening it
+
+Stop @ 03:23:53.200 (end of a 6.8-day session)                                                                                                                         
+
+```
+Acct-Session-Id        = 5F347C000C261469CB7953                                                                                                                        
+Acct-Multi-Session-Id  = 5F347C0009BBA669A92E46                                                                                                                        
+Acct-Session-Start-Time= 2026-03-31T07:35:47Z   ← started a week ago                                                                                                   
+Acct-Session-Time      = 589,686 s (~6.8 days)                                                                                                                         
+Acct-Input-Octets64    = 50,112,078,763  (~50 GB)                                                                                                                      
+Acct-Output-Octets64   = 1,052,100,852,079  (~1 TB)                                                                                                                    
+Acct-Terminate-Cause   = Session-Timeout                                                                                                                               
+```
+                                                                                                                                                                     
+Start @ 03:23:53.405 (205 ms later, fresh session)                                                                                                                     
+
+```
+Acct-Session-Id        = 5F347C000C261469CB7953   ← SAME                                                                                                               
+Acct-Multi-Session-Id  = 5F347C0009BBA669A92E46   ← SAME                                                                                                               
+Acct-Session-Start-Time= 2026-04-07T03:23:53Z     ← now                                                                                                                
+Acct-Input-Octets64    = 0                                                                                                                                             
+Acct-Output-Octets64   = 0                                                                                                                                             
+```
+                                                                                                                                                                         
+Both packets: same User-Name (2525662047), same Calling-Station-Id (0c:83:cc:ae:ba:f4), same NAS-Port-Id (10/1/2:2060.42), same Framed-IP-Address (71.210.235.154), same NAS-IP-Address (71.32.29.91). One subscriber, one port, one session-id, two distinct sessions concatenated.                                                       
+                                                                                                                                                                         
+The GGSN is doing Session-Timeout-triggered auto-reconnect without rotating the session identifier pair.
+
+Some implementations compute a "unique" session ID as a hash over Acct-Session-Id + Acct-Multi-Session-Id + a few more stable attributes (NAS-IP, etc.), because Acct-Session-Id often is reset to `00000000` when the GGSN reboots.
+
+In this case, all of which stayed identical, the hash collides.
