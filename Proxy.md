@@ -27,6 +27,8 @@ The only real utility of Proxy-State is loop detection.  It is possible to imple
 
 However, some implementations filter / remove Proxy-State when forwarding.  This behavior is pathological, and is forbidden.  Implementations MUST NOT automatically filter / remove Proxy-State when proxying.  Implementations SHOULD NOT permit administrators to create configurations or policy rules which filter / remove Proxy-State.
 
+Some implementations discard packets which contain Proxy-State.  This is simply wrong.
+
 _As an aside, the original Merit RADIUS server would "copy" Proxy-State attributes by using `sscanf("%d")` to turn the Proxy-State value into an integer, and then using `printf("%d") on the integer to create a "new" Proxy-State for the proxied packet.  It is difficult to understand the rationale behind such behavior.  A simple "copy attribute" API would be less code, and would be more correct_
 
 Loops are partially detected by simply counting the number of Proxy-State attributes, and then rejecting packets which contain "too many" Proxy-State attributes.  (reject for auth, NAK for CoA, discard for Acct?)
