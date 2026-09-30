@@ -87,6 +87,12 @@ Some devices (e..g iOS) can respond to a reject by immediately trying again. Thi
 
 ## Client server communication
 
+### Retransmissions
+
+Some vendors retransmit over a TCP connection, even though both the [RadSec](https://datatracker.ietf.org/doc/html/draft-ietf-radext-radiusdtls-bis-17#name-duplicates-and-retransmissi) and [RADIUS over TCP](https://www.rfc-editor.org/info/rfc6613/#section-2.6.1) standards clearly state `MUST NOT`.
+
+For one vendor it was observed the retransmission occurred one second after the original request over the same connection.
+
 ### Dead servers
 
 Just because a single request/response times out it should not result in the upstream to be marked completely dead:
