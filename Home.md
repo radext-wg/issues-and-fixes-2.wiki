@@ -87,6 +87,12 @@ Some devices (e..g iOS) can respond to a reject by immediately trying again. Thi
 
 ## Client server communication
 
+### Accouting
+
+Some vendors do not include `Acct-Session-Id` in their `Accounting-Request`'s which violates the `MUST` in RFC2866, section 5.5.
+
+Some vendors send an `Accounting-Request` packet immediately before an `EAP-Identity response` with `Acct-Status-Type = 0x00`. It is unclear if this is a bug (likely) or intentional as some non-standard way to ask the RADIUS server to pre-close existing sessions, though as no RADIUS server would know what to do with `Acct-Status-Type = 0x00` (as it is [non-standard](https://www.iana.org/assignments/radius-types#radius-types-10)).
+
 ### Retransmissions
 
 Some vendors retransmit over a TCP connection, even though both the [RadSec](https://datatracker.ietf.org/doc/html/draft-ietf-radext-radiusdtls-bis-17#name-duplicates-and-retransmissi) and [RADIUS over TCP](https://www.rfc-editor.org/info/rfc6613/#section-2.6.1) standards clearly state `MUST NOT`.
@@ -120,6 +126,20 @@ If the client aggressively opens connections even when there's no traffic, then 
 Should the client open connections even when there's no traffic?  i.e. "just in case" there's traffic, the client opens a connection.  Because TLS connection setup isn't free.  And, opening a connection before sending a packet means that the client has to queue the packet until the outgoing socket is ready.
 
 Existing clients also have fixed timers for reconnections.  i.e. if their certificates are expired, or if they have a certificate from a CA which is not recognized by the server.  Clients SHOULD use RFC 5080 style exponential backoffs for connection attempts.
+
+### Zombie EAP/Identity Responses
+
+Some vendors start an authentication by sending two (or more) EAP/Identity responses for each actual authentication. Same vendor has the `Acct-Status-Type = 0x00` issue above, so you observer the following TLS record sequence all in the same _microsecond_:
+
+1. Send `Accounting-Request`/`Acct-Status-Type = 0x00`.
+1. Send the `Access-Request` start of the actual authentication with an EAP/Identity response.
+1. Send two duplicate `Access-Request` 'zombie' non-continuing EAP/Identity responses (back-to-back in the same TLS record) with a different RADIUS ID of the one seen in (2); this request wi+++ll never complete and the RADIUS server will hear no further EAP/Identity responses to its requests.
+1. Send a duplicate of the `Accounting-Request`/`Acct-Status-Type = 0x00` seen in (1) followed (back to back in the same TLS record) with the EAP/Identity response seen in (2).
+1. Send a duplicate of the 'zombie' EAP/Identity response seen in (3) followed (back to back in the same TLS record) by a duplicate of the `Accounting-Request` seen in (1)
+
+A few milliseconds later it will then send a duplicate of the EAP/Identity seen in (2) followed (back to back in the same TLS record) by a duplicate of the EAP/Identity seen in (3).
+
+This is all before the RADIUS server has had a chance to respond.
 
 ## Session probe packets
 ### CoA variant for checking or retrieving session information
